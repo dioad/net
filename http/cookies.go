@@ -12,12 +12,12 @@ import (
 // CookieKeyPair is one (authentication, encryption) key pair used to sign
 // and, optionally, encrypt session cookies.
 type CookieKeyPair struct {
-	Base64AuthenticationKey string `mapstructure:"base64-authentication-key"`
+	Base64AuthenticationKey string `desc:"base64-encoded key that signs cookies" mapstructure:"base64-authentication-key"`
 	// Base64EncryptionKey is optional. Unset, cookie contents are signed
 	// but not encrypted, which keeps them inspectable for local debugging.
 	// When set, it must decode to 16, 24, or 32 bytes to select AES-128,
 	// AES-192, or AES-256.
-	Base64EncryptionKey string `mapstructure:"base64-encryption-key"`
+	Base64EncryptionKey string `desc:"base64-encoded key that encrypts cookies, 16, 24 or 32 bytes; cookies are signed but not encrypted when empty" mapstructure:"base64-encryption-key"`
 }
 
 // CookieConfig describes the configuration for HTTP cookies.
@@ -27,9 +27,9 @@ type CookieConfig struct {
 	// kept around during a rotation window and then dropped once no
 	// outstanding cookie could still be using them. At least one pair is
 	// required.
-	KeyPairs []CookieKeyPair `mapstructure:"key-pairs"`
-	MaxAge   int             `mapstructure:"max-age"`
-	Domain   string          `mapstructure:"domain"`
+	KeyPairs []CookieKeyPair `desc:"cookie signing and encryption keys, newest first; every pair is tried when decoding, so old pairs can stay during a rotation" mapstructure:"key-pairs"`
+	MaxAge   int             `desc:"cookie lifetime in seconds" mapstructure:"max-age"`
+	Domain   string          `desc:"domain the cookie is valid for" mapstructure:"domain"`
 }
 
 // DefaultPersistentCookieMaxAge is used by NewPersistentCookieStore when

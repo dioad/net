@@ -15,14 +15,14 @@ import (
 type TemplatedFileTXTRecord struct {
 	// PathTemplate is a Go template string (expanded against the data passed
 	// to Render) for the path to the file this record's value is read from.
-	PathTemplate string `mapstructure:"path-template"`
+	PathTemplate string `desc:"Go template for the path to the file the record value is read from" mapstructure:"path-template"`
 
 	// Name is the DNS owner label this record targets, e.g.
 	// "default._domainkey" for a DKIM selector record. "" targets the apex.
-	Name string `mapstructure:"name"`
+	Name string `desc:"DNS owner label the record targets; the apex when empty" mapstructure:"name"`
 
-	AutoRefresh              bool  `mapstructure:"auto-refresh"`
-	AutoRefreshPeriodSeconds int64 `mapstructure:"auto-refresh-period-seconds"`
+	AutoRefresh              bool  `desc:"re-read the file periodically" mapstructure:"auto-refresh"`
+	AutoRefreshPeriodSeconds int64 `desc:"seconds between re-reads of the file when auto-refresh is set" mapstructure:"auto-refresh-period-seconds"`
 
 	content refreshableContent
 }

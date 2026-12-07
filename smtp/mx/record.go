@@ -13,13 +13,13 @@ import (
 type Record struct {
 	// Host is a Go template string for the mail exchange FQDN (must end in ".").
 	// Empty defaults to "{{.Domain}}." at render time — the tunnel's own FQDN.
-	Host string `json:"host,omitempty" mapstructure:"host"`
+	Host string `json:"host,omitempty" desc:"Go template for the mail exchange host name, ending in a dot; the domain's own name when empty" mapstructure:"host"`
 	// Prefix is the DNS owner label relative to the base domain. "" = apex.
-	Prefix string `json:"prefix,omitempty" mapstructure:"prefix"`
+	Prefix string `json:"prefix,omitempty" desc:"DNS owner label relative to the base domain; the apex when empty" mapstructure:"prefix"`
 	// TTL is the DNS TTL in seconds advertised to resolvers. Zero uses dns.DefaultTTL.
-	TTL uint32 `json:"ttl,omitempty" mapstructure:"ttl"`
+	TTL uint32 `json:"ttl,omitempty" desc:"DNS TTL in seconds; the default TTL when zero" mapstructure:"ttl"`
 	// Priority is the MX preference value.
-	Priority uint16 `json:"priority" mapstructure:"priority"`
+	Priority uint16 `json:"priority" desc:"MX preference value; lower is preferred" mapstructure:"priority"`
 }
 
 // RecordPrefix returns the DNS owner label prefix relative to the base

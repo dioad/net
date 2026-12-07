@@ -28,10 +28,10 @@ type Qualifier string
 
 // Mechanism represents an SPF mechanism in a DNS record.
 type Mechanism struct {
-	Qualifier  Qualifier           `mapstructure:"qualifier"`
-	Name       string              `mapstructure:"name"`
-	Values     []string            `mapstructure:"values"`
-	ValueList  string              `mapstructure:"value-list"`
+	Qualifier  Qualifier           `desc:"SPF qualifier: + (pass), - (fail), ~ (softfail) or ? (neutral)" mapstructure:"qualifier"`
+	Name       string              `desc:"SPF mechanism name, such as ip4, ip6, include, a or mx" mapstructure:"name"`
+	Values     []string            `desc:"values of the mechanism, such as addresses or domains" mapstructure:"values"`
+	ValueList  string              `desc:"name of a dynamic list of values to expand into the mechanism" mapstructure:"value-list"`
 	ValuesFunc MechanismValuesFunc `json:"-"                  mapstructure:"-"`
 }
 
@@ -90,11 +90,11 @@ type MechanismValuesFunc func() []string
 
 // Record represents an SPF DNS record.
 type Record struct {
-	Version    string      `mapstructure:"version"`
-	Mechanisms []Mechanism `mapstructure:"mechanisms"`
+	Version    string      `desc:"SPF version tag; spf1" mapstructure:"version"`
+	Mechanisms []Mechanism `desc:"SPF mechanisms, evaluated in order" mapstructure:"mechanisms"`
 
-	All          bool      `mapstructure:"all"`
-	AllQualifier Qualifier `mapstructure:"all-qualifier"`
+	All          bool      `desc:"end the record with an all mechanism" mapstructure:"all"`
+	AllQualifier Qualifier `desc:"qualifier of the closing all mechanism" mapstructure:"all-qualifier"`
 }
 
 // Add appends m to the record's mechanisms.
