@@ -28,6 +28,9 @@ var nonPublicPrefixes = []netip.Prefix{
 	netip.MustParsePrefix("100::/64"),        // discard-only
 	netip.MustParsePrefix("2001::/23"),       // IETF protocol assignments, including Teredo
 	netip.MustParsePrefix("2001:db8::/32"),   // documentation
+	netip.MustParsePrefix("2002::/16"),       // 6to4, deprecated by RFC 7526, embeds an IPv4 address
+	netip.MustParsePrefix("::/96"),           // IPv4-compatible, deprecated
+	netip.MustParsePrefix("fec0::/10"),       // site-local, deprecated
 }
 
 // cloudMetadataPrefixes are the addresses cloud providers serve instance
