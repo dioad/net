@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -127,4 +128,21 @@ func Test_Policy_Dialer_ResolvedHostname(t *testing.T) {
 		require.NoError(t, err)
 		require.NoError(t, conn.Close())
 	})
+}
+
+func Test_Policy_Dialer_Timeout(t *testing.T) {
+	tests := []struct {
+		name   string
+		policy Policy
+		want   time.Duration
+	}{
+		{"default", Policy{}, DefaultDialTimeout},
+		{"configured", Policy{DialTimeout: 3 * time.Second}, 3 * time.Second},
+		{"negative falls back to default", Policy{DialTimeout: -time.Second}, DefaultDialTimeout},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			require.Equal(t, tt.want, tt.policy.Dialer().Timeout)
+		})
+	}
 }
