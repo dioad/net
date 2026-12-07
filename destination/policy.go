@@ -7,7 +7,11 @@ import (
 	"net/netip"
 	"slices"
 	"syscall"
+	"time"
 )
+
+// DefaultDialTimeout is the dial timeout used when Policy.DialTimeout is zero.
+const DefaultDialTimeout = 15 * time.Second
 
 // ErrDenied is returned, wrapped, when a policy does not allow a destination.
 // Callers can map it to a validation error or a refused request with
@@ -45,6 +49,10 @@ type Policy struct {
 	// AllowCloudMetadata permits cloud metadata endpoints, which are denied
 	// otherwise.
 	AllowCloudMetadata bool
+
+	// DialTimeout bounds how long Dialer waits to connect. The zero value
+	// means DefaultDialTimeout.
+	DialTimeout time.Duration
 }
 
 // Check returns an error wrapping ErrDenied when the policy does not allow
@@ -102,7 +110,12 @@ func (p Policy) Control(_, address string, _ syscall.RawConn) error {
 }
 
 // Dialer returns a net.Dialer that enforces the policy on every address it
-// connects to.
+// connects to, and gives up after DialTimeout.
 func (p Policy) Dialer() *net.Dialer {
-	return &net.Dialer{Control: p.Control}
+	timeout := p.DialTimeout
+	if timeout <= 0 {
+		timeout = DefaultDialTimeout
+	}
+
+	return &net.Dialer{Control: p.Control, Timeout: timeout}
 }
