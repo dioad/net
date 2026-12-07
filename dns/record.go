@@ -36,11 +36,11 @@ type TemplatedRecord interface {
 // TXTRecord is a generic DNS TXT record with optional Go template expansion in Value.
 type TXTRecord struct {
 	// Name is the DNS owner label relative to the base domain. "" = apex.
-	Name string `json:"name,omitempty" mapstructure:"name"`
+	Name string `json:"name,omitempty" desc:"DNS owner label relative to the base domain; the apex when empty" mapstructure:"name"`
 	// Value is a Go template string for the TXT record content (e.g. "v=spf1 {{.OutboundIPList}} -all").
-	Value string `json:"value" mapstructure:"value"`
+	Value string `json:"value" desc:"Go template for the TXT record content" mapstructure:"value"`
 	// TTL is the DNS TTL in seconds advertised to resolvers. Zero uses DefaultTTL.
-	TTL uint32 `json:"ttl,omitempty" mapstructure:"ttl"`
+	TTL uint32 `json:"ttl,omitempty" desc:"DNS TTL in seconds; the default TTL when zero" mapstructure:"ttl"`
 }
 
 // RecordPrefix returns the DNS owner label prefix relative to the base

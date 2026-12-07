@@ -9,8 +9,8 @@ import (
 
 // Record represents an MTA-STS DNS TXT record.
 type Record struct {
-	Version string `mapstructure:"version"`
-	ID      string `mapstructure:"id"`
+	Version string `desc:"MTA-STS version tag; STSv1" mapstructure:"version"`
+	ID      string `desc:"policy identifier; change it whenever the policy changes" mapstructure:"id"`
 }
 
 // RecordPrefix returns the DNS owner label prefix for an MTA-STS record,

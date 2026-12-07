@@ -12,11 +12,11 @@ import (
 
 // DomainRecords holds all the DNS records required for domain authentication.
 type DomainRecords struct {
-	TLSRPT tlsrpt.Record `mapstructure:"tls-rpt"`
-	DKIM   dkim.Record   `mapstructure:"dkim"`
-	DMARC  dmarc.Record  `mapstructure:"dmarc"`
-	MTASTS mtasts.Record `mapstructure:"mta-sts"`
-	SPF    spf.Record    `mapstructure:"spf"`
+	TLSRPT tlsrpt.Record `desc:"SMTP TLS reporting record" mapstructure:"tls-rpt"`
+	DKIM   dkim.Record   `desc:"DKIM public key record" mapstructure:"dkim"`
+	DMARC  dmarc.Record  `desc:"DMARC policy record" mapstructure:"dmarc"`
+	MTASTS mtasts.Record `desc:"MTA-STS policy record" mapstructure:"mta-sts"`
+	SPF    spf.Record    `desc:"SPF record" mapstructure:"spf"`
 }
 
 // Render expands the Go template fields of the records that support it

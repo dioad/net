@@ -17,9 +17,9 @@ const (
 
 // Record represents a DKIM DNS record.
 type Record struct {
-	Version   string `mapstructure:"version"`
-	KeyType   string `mapstructure:"key-type"`
-	PublicKey string `mapstructure:"public-key"`
+	Version   string `desc:"DKIM version tag; DKIM1" mapstructure:"version"`
+	KeyType   string `desc:"key algorithm; rsa" mapstructure:"key-type"`
+	PublicKey string `desc:"base64-encoded public key" mapstructure:"public-key"`
 }
 
 // RecordPrefix returns the default DNS prefix for DKIM records.

@@ -38,14 +38,14 @@ type AlignmentPolicy string
 
 // Record represents a DMARC DNS record.
 type Record struct {
-	Version             string          `mapstructure:"version"`
-	Policy              Policy          `mapstructure:"policy"`
-	Percent             *uint8          `mapstructure:"percent"`
-	ReportURIAggregate  []string        `mapstructure:"report-uri-aggregate"`
-	ReportURIFailure    []string        `mapstructure:"report-uri-failure"`
-	SubdomainPolicy     Policy          `mapstructure:"subdomain-policy"`
-	AlignmentPolicyDKIM AlignmentPolicy `mapstructure:"alignment-policy-dkim"`
-	AlignmentPolicySPF  AlignmentPolicy `mapstructure:"alignment-policy-spf"`
+	Version             string          `desc:"DMARC version tag; DMARC1" mapstructure:"version"`
+	Policy              Policy          `desc:"policy for mail that fails DMARC: none, quarantine or reject" mapstructure:"policy"`
+	Percent             *uint8          `desc:"percentage of failing mail the policy applies to, 0 to 100" mapstructure:"percent"`
+	ReportURIAggregate  []string        `desc:"URIs that receive aggregate reports, such as mailto: addresses" mapstructure:"report-uri-aggregate"`
+	ReportURIFailure    []string        `desc:"URIs that receive failure reports, such as mailto: addresses" mapstructure:"report-uri-failure"`
+	SubdomainPolicy     Policy          `desc:"policy for subdomains: none, quarantine or reject" mapstructure:"subdomain-policy"`
+	AlignmentPolicyDKIM AlignmentPolicy `desc:"DKIM identifier alignment: r (relaxed) or s (strict)" mapstructure:"alignment-policy-dkim"`
+	AlignmentPolicySPF  AlignmentPolicy `desc:"SPF identifier alignment: r (relaxed) or s (strict)" mapstructure:"alignment-policy-spf"`
 }
 
 func formatDMARCEmails(label string, emails []string) string {

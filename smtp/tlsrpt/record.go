@@ -13,8 +13,8 @@ import (
 
 // Record represents a TLSRPT (TLS Reporting) DNS TXT record.
 type Record struct {
-	Version            string   `mapstructure:"version"`
-	ReportURIAggregate []string `mapstructure:"report-uri-aggregate"`
+	Version            string   `desc:"TLS-RPT version tag; TLSRPTv1" mapstructure:"version"`
+	ReportURIAggregate []string `desc:"URIs that receive aggregate TLS reports, such as mailto: addresses" mapstructure:"report-uri-aggregate"`
 }
 
 // encodeRUAURI percent-encodes the characters RFC 8460 3 requires to be

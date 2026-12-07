@@ -3,9 +3,9 @@ package mtasts
 
 // Config represents MTA-STS configuration used to create a policy.
 type Config struct {
-	Mode   Mode     `mapstructure:"mode"`
-	MX     []string `mapstructure:"mx"`
-	MaxAge uint32   `mapstructure:"max-age"`
+	Mode   Mode     `desc:"MTA-STS policy mode: enforce, testing or none" mapstructure:"mode"`
+	MX     []string `desc:"mail server host patterns that the policy covers" mapstructure:"mx"`
+	MaxAge uint32   `desc:"seconds senders may cache the policy" mapstructure:"max-age"`
 }
 
 // PolicyFromConfig builds a Policy from cfg, using the fixed "STSv1" version.
