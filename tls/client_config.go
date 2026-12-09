@@ -10,10 +10,10 @@ import (
 
 // ClientConfig specifies TLS client configuration.
 type ClientConfig struct {
-	RootCAFile         string `json:"root_ca_file,omitempty"         desc:"path to the PEM CA bundle used to verify the server certificate" mapstructure:"root-ca-file"`
-	Certificate        string `json:"certificate,omitempty"          desc:"path to the PEM client certificate file" mapstructure:"cert"`
-	Key                string `json:"key,omitempty"                  desc:"path to the PEM client private key file" mapstructure:"key"`
-	InsecureSkipVerify bool   `json:"insecure_skip_verify,omitempty" desc:"skip verification of the server certificate; insecure, for testing only" mapstructure:"insecure-skip-verify"`
+	RootCAFile         string `desc:"path to the PEM CA bundle used to verify the server certificate"         json:"root_ca_file,omitempty"         mapstructure:"root-ca-file"`
+	Certificate        string `desc:"path to the PEM client certificate file"                                 json:"certificate,omitempty"          mapstructure:"cert"`
+	Key                string `desc:"path to the PEM client private key file"                                 json:"key,omitempty"                  mapstructure:"key"`
+	InsecureSkipVerify bool   `desc:"skip verification of the server certificate; insecure, for testing only" json:"insecure_skip_verify,omitempty" mapstructure:"insecure-skip-verify"`
 }
 
 // NewClientTLSConfig creates a TLS configuration for a client from the given config.

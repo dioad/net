@@ -30,11 +30,11 @@ type ACMEConfig struct {
 	// ACMEChallengeDNS01. An absent/empty Type (the zero value) defaults to
 	// ACMEChallengeTLSALPN01, so callers who only need TLS-ALPN-01 can omit
 	// this field entirely.
-	Type string `json:"type,omitempty" desc:"ACME challenge type: tls-alpn-01 or dns-01; tls-alpn-01 when empty" mapstructure:"type"`
+	Type string `desc:"ACME challenge type: tls-alpn-01 or dns-01; tls-alpn-01 when empty" json:"type,omitempty" mapstructure:"type"`
 
-	Email          string `json:"email,omitempty"           desc:"contact email address for the ACME account" mapstructure:"email"`
-	DirectoryURL   string `json:"directory_url,omitempty"   desc:"URL of the ACME directory; the Let's Encrypt production directory when empty" mapstructure:"directory-url"`
-	CacheDirectory string `json:"cache_directory,omitempty" desc:"directory certificates and the ACME account are cached in" mapstructure:"cache-directory"`
+	Email          string `desc:"contact email address for the ACME account"                                   json:"email,omitempty"           mapstructure:"email"`
+	DirectoryURL   string `desc:"URL of the ACME directory; the Let's Encrypt production directory when empty" json:"directory_url,omitempty"   mapstructure:"directory-url"`
+	CacheDirectory string `desc:"directory certificates and the ACME account are cached in"                    json:"cache_directory,omitempty" mapstructure:"cache-directory"`
 
 	// Domains is, for Type=dns-01, the SANs to include on the single
 	// certificate obtained upfront (may include wildcards, for example
@@ -45,7 +45,7 @@ type ACMEConfig struct {
 	// 8555 permits wildcards only via dns-01), and autocert's HostWhitelist
 	// silently ignores such entries rather than erroring, so
 	// NewACMETLSConfig validates this upfront instead.
-	Domains []string `json:"domains,omitempty" desc:"domains to obtain certificates for; wildcards are accepted only with dns-01" mapstructure:"domains"`
+	Domains []string `desc:"domains to obtain certificates for; wildcards are accepted only with dns-01" json:"domains,omitempty" mapstructure:"domains"`
 
 	// DNS01 holds fields that apply only when Type is ACMEChallengeDNS01.
 	DNS01 DNS01Options `json:"dns01,omitzero" mapstructure:"dns01,squash"`
@@ -55,11 +55,11 @@ type ACMEConfig struct {
 type DNS01Options struct {
 	// PropagationTimeout bounds how long lego waits for DNS propagation of
 	// the challenge TXT record. Zero uses lego's default (60s).
-	PropagationTimeout time.Duration `json:"propagation_timeout,omitempty" desc:"how long to wait for the dns-01 challenge record to propagate; the lego default when zero" mapstructure:"dns01-propagation-timeout"`
+	PropagationTimeout time.Duration `desc:"how long to wait for the dns-01 challenge record to propagate; the lego default when zero" json:"propagation_timeout,omitempty" mapstructure:"dns01-propagation-timeout"`
 
 	// PollingInterval controls how often lego polls while waiting for
 	// propagation. Zero uses lego's default (2s).
-	PollingInterval time.Duration `json:"polling_interval,omitempty" desc:"how often to check for dns-01 challenge record propagation; the lego default when zero" mapstructure:"dns01-polling-interval"`
+	PollingInterval time.Duration `desc:"how often to check for dns-01 challenge record propagation; the lego default when zero" json:"polling_interval,omitempty" mapstructure:"dns01-polling-interval"`
 
 	// Provider performs Present/CleanUp of the ACME dns-01 challenge TXT
 	// record. Must be set programmatically; it is not config-decodable.

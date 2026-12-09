@@ -22,8 +22,8 @@ type TLSARecord struct {
 	CertPathTemplate string `desc:"Go template for the path to the PEM certificate the record is derived from" mapstructure:"cert-path-template"`
 	// Name is the DNS owner label this record targets, e.g. "mx" for a TLSA
 	// record on a mail exchanger.
-	Name                     string `desc:"DNS owner label the record targets, such as mx" mapstructure:"name"`
-	Proto                    string `desc:"protocol of the service the record applies to, such as tcp" mapstructure:"proto"`
+	Name                     string `desc:"DNS owner label the record targets, such as mx"                       mapstructure:"name"`
+	Proto                    string `desc:"protocol of the service the record applies to, such as tcp"           mapstructure:"proto"`
 	AutoRefreshPeriodSeconds int64  `desc:"seconds between regenerations of the record when auto-refresh is set" mapstructure:"auto-refresh-period-seconds"`
 	// Port and Proto identify the service this TLSA record applies to,
 	// e.g. Port 25, Proto "tcp" for SMTP.
@@ -31,9 +31,9 @@ type TLSARecord struct {
 	// Selector, MatchingType, and Usage are the TLSA record's own fields,
 	// as defined in RFC 6698.
 	Selector     uint8 `desc:"TLSA selector: 0 for the full certificate, 1 for the public key" mapstructure:"selector"`
-	MatchingType uint8 `desc:"TLSA matching type: 0 exact, 1 SHA-256, 2 SHA-512" mapstructure:"matching-type"`
-	Usage        uint8 `desc:"TLSA certificate usage, 0 to 3" mapstructure:"usage"`
-	AutoRefresh  bool  `desc:"regenerate the record periodically from the certificate file" mapstructure:"auto-refresh"`
+	MatchingType uint8 `desc:"TLSA matching type: 0 exact, 1 SHA-256, 2 SHA-512"               mapstructure:"matching-type"`
+	Usage        uint8 `desc:"TLSA certificate usage, 0 to 3"                                  mapstructure:"usage"`
+	AutoRefresh  bool  `desc:"regenerate the record periodically from the certificate file"    mapstructure:"auto-refresh"`
 }
 
 // fetchDNSContents derives the TLSA record value from the certificate at

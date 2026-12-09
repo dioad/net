@@ -13,7 +13,7 @@ import (
 
 // Record represents a TLSRPT (TLS Reporting) DNS TXT record.
 type Record struct {
-	Version            string   `desc:"TLS-RPT version tag; TLSRPTv1" mapstructure:"version"`
+	Version            string   `desc:"TLS-RPT version tag; TLSRPTv1"                                      mapstructure:"version"`
 	ReportURIAggregate []string `desc:"URIs that receive aggregate TLS reports, such as mailto: addresses" mapstructure:"report-uri-aggregate"`
 }
 

@@ -19,51 +19,51 @@ import (
 
 // SANConfig specifies Subject Alternative Names for a certificate (DNS names and IP addresses).
 type SANConfig struct {
-	DNSNames    []string `json:"dns_names,omitzero"    desc:"DNS names to include as subject alternative names" mapstructure:"dns-names"`
-	IPAddresses []string `json:"ip_addresses,omitzero" desc:"IP addresses to include as subject alternative names" mapstructure:"ip-addresses"`
+	DNSNames    []string `desc:"DNS names to include as subject alternative names"    json:"dns_names,omitzero"    mapstructure:"dns-names"`
+	IPAddresses []string `desc:"IP addresses to include as subject alternative names" json:"ip_addresses,omitzero" mapstructure:"ip-addresses"`
 }
 
 // CertificateSubject defines X.509 certificate subject information.
 type CertificateSubject struct {
-	Country            []string `json:"country,omitzero"             desc:"certificate subject country" mapstructure:"c"`
-	Organization       []string `json:"organization,omitzero"        desc:"certificate subject organisation" mapstructure:"o"`
-	OrganizationalUnit []string `json:"organizational_unit,omitzero" desc:"certificate subject organisational unit" mapstructure:"ou"`
-	Locality           []string `json:"locality,omitzero"            desc:"certificate subject locality" mapstructure:"l"`
-	Province           []string `json:"province,omitzero"            desc:"certificate subject state or province" mapstructure:"st"`
-	StreetAddress      []string `json:"street_address,omitzero"      desc:"certificate subject street address" mapstructure:"street"`
-	PostalCode         []string `json:"postal_code,omitzero"         desc:"certificate subject postal code" mapstructure:"postalcode"`
-	SerialNumber       string   `json:"serial_number,omitzero"       desc:"certificate subject serial number" mapstructure:"serialnumber"`
-	CommonName         string   `json:"common_name,omitzero"         desc:"certificate subject common name" mapstructure:"cn"`
+	Country            []string `desc:"certificate subject country"             json:"country,omitzero"             mapstructure:"c"`
+	Organization       []string `desc:"certificate subject organisation"        json:"organization,omitzero"        mapstructure:"o"`
+	OrganizationalUnit []string `desc:"certificate subject organisational unit" json:"organizational_unit,omitzero" mapstructure:"ou"`
+	Locality           []string `desc:"certificate subject locality"            json:"locality,omitzero"            mapstructure:"l"`
+	Province           []string `desc:"certificate subject state or province"   json:"province,omitzero"            mapstructure:"st"`
+	StreetAddress      []string `desc:"certificate subject street address"      json:"street_address,omitzero"      mapstructure:"street"`
+	PostalCode         []string `desc:"certificate subject postal code"         json:"postal_code,omitzero"         mapstructure:"postalcode"`
+	SerialNumber       string   `desc:"certificate subject serial number"       json:"serial_number,omitzero"       mapstructure:"serialnumber"`
+	CommonName         string   `desc:"certificate subject common name"         json:"common_name,omitzero"         mapstructure:"cn"`
 }
 
 // SelfSignedConfig specifies parameters for generating a self-signed certificate.
 type SelfSignedConfig struct {
-	Subject        CertificateSubject `json:"subject"                  mapstructure:"subject"`
-	SAN            SANConfig          `json:"san"                      mapstructure:"san"`
-	Duration       string             `json:"duration,omitzero"        desc:"validity period of the generated certificate, as a Go duration such as 8760h" mapstructure:"duration"`
-	IsCA           bool               `json:"is_ca,omitzero"           desc:"mark the generated certificate as a certificate authority" mapstructure:"ca"`
-	Bits           int                `json:"bits,omitzero"            desc:"RSA key size in bits for the generated key" mapstructure:"bits"`
-	CacheDirectory string             `json:"cache_directory,omitzero" desc:"directory the generated certificate and key are saved in" mapstructure:"cache-directory"`
-	Alias          string             `json:"alias,omitzero"           desc:"file name, without extension, for the saved certificate and key; self-signed when empty" mapstructure:"alias"`
+	Subject        CertificateSubject `json:"subject"                                                                                 mapstructure:"subject"`
+	SAN            SANConfig          `json:"san"                                                                                     mapstructure:"san"`
+	Duration       string             `desc:"validity period of the generated certificate, as a Go duration such as 8760h"            json:"duration,omitzero"        mapstructure:"duration"`
+	IsCA           bool               `desc:"mark the generated certificate as a certificate authority"                               json:"is_ca,omitzero"           mapstructure:"ca"`
+	Bits           int                `desc:"RSA key size in bits for the generated key"                                              json:"bits,omitzero"            mapstructure:"bits"`
+	CacheDirectory string             `desc:"directory the generated certificate and key are saved in"                                json:"cache_directory,omitzero" mapstructure:"cache-directory"`
+	Alias          string             `desc:"file name, without extension, for the saved certificate and key; self-signed when empty" json:"alias,omitzero"           mapstructure:"alias"`
 }
 
 // LocalConfig specifies local certificate and key file locations.
 type LocalConfig struct {
-	SinglePEMFile string         `json:"single_pem_file,omitzero" desc:"path to a PEM file holding both certificate and key" mapstructure:"single-pem-file"`
-	Certificate   string         `json:"certificate,omitzero"     desc:"path to the PEM certificate file" mapstructure:"cert"`
-	Key           string         `json:"key,omitzero"             desc:"path to the PEM private key file" mapstructure:"key"`
-	FileWait      FileWaitConfig `json:"file_wait,omitzero"       mapstructure:"file-wait,squash"`
+	SinglePEMFile string         `desc:"path to a PEM file holding both certificate and key" json:"single_pem_file,omitzero" mapstructure:"single-pem-file"`
+	Certificate   string         `desc:"path to the PEM certificate file"                    json:"certificate,omitzero"     mapstructure:"cert"`
+	Key           string         `desc:"path to the PEM private key file"                    json:"key,omitzero"             mapstructure:"key"`
+	FileWait      FileWaitConfig `json:"file_wait,omitzero"                                  mapstructure:"file-wait,squash"`
 }
 
 // FileWaitConfig specifies wait parameters for loading certificate files.
 type FileWaitConfig struct {
-	WaitInterval uint `json:"wait_interval,omitzero" desc:"seconds to wait between checks for the certificate files to appear" mapstructure:"file-wait-interval"`
-	WaitMax      uint `json:"wait_max,omitzero"      desc:"maximum number of checks for the certificate files before giving up" mapstructure:"file-wait-max"`
+	WaitInterval uint `desc:"seconds to wait between checks for the certificate files to appear"  json:"wait_interval,omitzero" mapstructure:"file-wait-interval"`
+	WaitMax      uint `desc:"maximum number of checks for the certificate files before giving up" json:"wait_max,omitzero"      mapstructure:"file-wait-max"`
 }
 
 // ServerConfig specifies TLS configuration for a server.
 type ServerConfig struct {
-	ServerName string `json:"server_name,omitzero" desc:"server name to present in the TLS configuration" mapstructure:"server-name"`
+	ServerName string `desc:"server name to present in the TLS configuration" json:"server_name,omitzero" mapstructure:"server-name"`
 
 	ACME ACMEConfig `json:"acme" mapstructure:"acme"`
 
@@ -71,11 +71,11 @@ type ServerConfig struct {
 
 	LocalConfig LocalConfig `json:"local" mapstructure:"local"`
 
-	ClientAuthType string `json:"client_auth_type,omitzero" desc:"client certificate policy: RequestClientCert, RequireAnyClientCert, VerifyClientCertIfGiven or RequireAndVerifyClientCert; no client certificate is requested when empty" mapstructure:"client-auth-type"`
-	ClientCAFile   string `json:"client_ca_file,omitzero"   desc:"path to the PEM CA bundle that client certificates are verified against" mapstructure:"client-ca-file"`
+	ClientAuthType string `desc:"client certificate policy: RequestClientCert, RequireAnyClientCert, VerifyClientCertIfGiven or RequireAndVerifyClientCert; no client certificate is requested when empty" json:"client_auth_type,omitzero" mapstructure:"client-auth-type"`
+	ClientCAFile   string `desc:"path to the PEM CA bundle that client certificates are verified against"                                                                                                  json:"client_ca_file,omitzero"   mapstructure:"client-ca-file"`
 
-	NextProtos    []string `json:"next_protos,omitzero"     desc:"ALPN protocols to advertise, in order of preference" mapstructure:"next-protos"`
-	TLSMinVersion string   `json:"tls_min_version,omitzero" desc:"minimum TLS version: TLS10, TLS11, TLS12 or TLS13; TLS12 when empty or unrecognised" mapstructure:"tls-min-version"`
+	NextProtos    []string `desc:"ALPN protocols to advertise, in order of preference"                                 json:"next_protos,omitzero"     mapstructure:"next-protos"`
+	TLSMinVersion string   `desc:"minimum TLS version: TLS10, TLS11, TLS12 or TLS13; TLS12 when empty or unrecognised" json:"tls_min_version,omitzero" mapstructure:"tls-min-version"`
 }
 
 // ConfigFunc is a function type that returns a TLS configuration.
