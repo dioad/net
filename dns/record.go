@@ -16,9 +16,9 @@ const DefaultTTL uint32 = 60
 //nolint:revive // stutters (dns.DNSRecord), but it's a public interface external packages already import by this name; renaming it is a breaking change of its own, out of scope here
 type DNSRecord interface {
 	// RecordPrefix returns the DNS owner label prefix relative to the base domain,
-	// e.g. "_dmarc." or "" for the apex.
+	// for example "_dmarc.", or "" for the apex.
 	RecordPrefix() string
-	// RecordType returns the DNS record type string, e.g. "TXT" or "MX".
+	// RecordType returns the DNS record type string, for example "TXT" or "MX".
 	RecordType() string
 	// RecordValue returns the wire-ready record value for insertion into a
 	// CoreDNS template answer line.
@@ -37,14 +37,14 @@ type TemplatedRecord interface {
 type TXTRecord struct {
 	// Name is the DNS owner label relative to the base domain. "" = apex.
 	Name string `json:"name,omitempty" desc:"DNS owner label relative to the base domain; the apex when empty" mapstructure:"name"`
-	// Value is a Go template string for the TXT record content (e.g. "v=spf1 {{.OutboundIPList}} -all").
+	// Value is a Go template string for the TXT record content, for example "v=spf1 {{.OutboundIPList}} -all".
 	Value string `json:"value" desc:"Go template for the TXT record content" mapstructure:"value"`
 	// TTL is the DNS TTL in seconds advertised to resolvers. Zero uses DefaultTTL.
 	TTL uint32 `json:"ttl,omitempty" desc:"DNS TTL in seconds; the default TTL when zero" mapstructure:"ttl"`
 }
 
 // RecordPrefix returns the DNS owner label prefix relative to the base
-// domain, e.g. "sub." or "" for the apex.
+// domain, for example "sub.", or "" for the apex.
 func (r *TXTRecord) RecordPrefix() string {
 	if r.Name == "" {
 		return ""
@@ -71,7 +71,7 @@ func (r *TXTRecord) RecordTTL() uint32 {
 	return r.TTL
 }
 
-// Render expands Go template directives in Value (e.g. {{.Domain}}, {{.Email}}).
+// Render expands Go template directives in Value, such as {{.Domain}} and {{.Email}}.
 func (r *TXTRecord) Render(data any) error {
 	rendered, err := util.ExpandStringTemplate(r.Value, data)
 	if err != nil {
