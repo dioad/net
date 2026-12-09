@@ -37,8 +37,8 @@ type ACMEConfig struct {
 	CacheDirectory string `json:"cache_directory,omitempty" desc:"directory certificates and the ACME account are cached in" mapstructure:"cache-directory"`
 
 	// Domains is, for Type=dns-01, the SANs to include on the single
-	// certificate obtained upfront (may include wildcards, e.g.
-	// "*.example.com"); for Type=tls-alpn-01 (default), the whitelist of
+	// certificate obtained upfront (may include wildcards, for example
+	// "*.example.com"); for Type=tls-alpn-01 (default), the allowlist of
 	// hosts autocert will provision certificates for on demand via
 	// autocert.HostWhitelist. Wildcard entries are rejected for
 	// tls-alpn-01 - TLS-ALPN-01 cannot validate wildcard identifiers (RFC
