@@ -9,7 +9,7 @@ import (
 
 // Record represents an MTA-STS DNS TXT record.
 type Record struct {
-	Version string `desc:"MTA-STS version tag; STSv1" mapstructure:"version"`
+	Version string `desc:"MTA-STS version tag; STSv1"                               mapstructure:"version"`
 	ID      string `desc:"policy identifier; change it whenever the policy changes" mapstructure:"id"`
 }
 

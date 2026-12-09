@@ -28,8 +28,8 @@ type CookieConfig struct {
 	// outstanding cookie could still be using them. At least one pair is
 	// required.
 	KeyPairs []CookieKeyPair `desc:"cookie signing and encryption keys, newest first; every pair is tried when decoding, so old pairs can stay during a rotation" mapstructure:"key-pairs"`
-	MaxAge   int             `desc:"cookie lifetime in seconds" mapstructure:"max-age"`
-	Domain   string          `desc:"domain the cookie is valid for" mapstructure:"domain"`
+	MaxAge   int             `desc:"cookie lifetime in seconds"                                                                                                   mapstructure:"max-age"`
+	Domain   string          `desc:"domain the cookie is valid for"                                                                                               mapstructure:"domain"`
 }
 
 // DefaultPersistentCookieMaxAge is used by NewPersistentCookieStore when

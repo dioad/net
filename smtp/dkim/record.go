@@ -17,8 +17,8 @@ const (
 
 // Record represents a DKIM DNS record.
 type Record struct {
-	Version   string `desc:"DKIM version tag; DKIM1" mapstructure:"version"`
-	KeyType   string `desc:"key algorithm; rsa" mapstructure:"key-type"`
+	Version   string `desc:"DKIM version tag; DKIM1"   mapstructure:"version"`
+	KeyType   string `desc:"key algorithm; rsa"        mapstructure:"key-type"`
 	PublicKey string `desc:"base64-encoded public key" mapstructure:"public-key"`
 }
 

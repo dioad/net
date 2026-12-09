@@ -21,7 +21,7 @@ type TemplatedFileTXTRecord struct {
 	// "default._domainkey" for a DKIM selector record. "" targets the apex.
 	Name string `desc:"DNS owner label the record targets; the apex when empty" mapstructure:"name"`
 
-	AutoRefresh              bool  `desc:"re-read the file periodically" mapstructure:"auto-refresh"`
+	AutoRefresh              bool  `desc:"re-read the file periodically"                                 mapstructure:"auto-refresh"`
 	AutoRefreshPeriodSeconds int64 `desc:"seconds between re-reads of the file when auto-refresh is set" mapstructure:"auto-refresh-period-seconds"`
 
 	content refreshableContent
