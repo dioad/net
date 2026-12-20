@@ -154,6 +154,9 @@ type Server struct {
 	// logHandlerFollowsLogger is true while LogHandler was derived from the
 	// logger, rather than set by WithLogWriter or the caller.
 	logHandlerFollowsLogger bool
+	// accessLogLevel is the level WithAccessLogLevel set for each request's
+	// access log event; nil logs every request at info.
+	accessLogLevel AccessLogLevel
 }
 
 func newDefaultServer(config Config) *Server {
@@ -220,6 +223,18 @@ func WithComponent(name string) ServerOption {
 	}
 }
 
+// WithAccessLogLevel returns a ServerOption that sets the level each request's
+// "accessLog" event is logged at, for example QuietSuccessfulRequests to keep
+// health checks and metrics scrapes out of the info log. It applies in any
+// order with WithLogger and WithComponent, and has no effect on a request log
+// set with WithLogWriter.
+func WithAccessLogLevel(level AccessLogLevel) ServerOption {
+	return func(s *Server) {
+		s.accessLogLevel = level
+		s.refreshLogger()
+	}
+}
+
 // refreshLogger derives the server's logger from the logger given to
 // WithLogger and the component given to WithComponent, and points the request
 // log and health registry at it. A request log the caller set with
@@ -235,7 +250,7 @@ func (s *Server) refreshLogger() {
 
 	s.Logger = l
 	if s.LogHandler == nil || s.logHandlerFollowsLogger {
-		s.LogHandler = ZerologStructuredLogHandler(l)
+		s.LogHandler = ZerologStructuredLogHandlerWithLevel(l, StandardLogger, s.accessLogLevel)
 		s.logHandlerFollowsLogger = true
 	}
 	s.HealthRegistry.logger = l

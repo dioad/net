@@ -100,11 +100,46 @@ func ZerologStructuredLogHandler(logger zerolog.Logger) HandlerWrapper {
 
 // ZerologStructuredLogHandlerWithFormatter returns a HandlerWrapper that uses a custom formatter for structured logging.
 func ZerologStructuredLogHandlerWithFormatter(logger zerolog.Logger, formatter StructuredLoggerFormatter) HandlerWrapper {
+	return ZerologStructuredLogHandlerWithLevel(logger, formatter, nil)
+}
+
+// AccessLogLevel returns the level a request's "accessLog" event is logged
+// at, given the request and the status it was answered with.
+type AccessLogLevel func(r *http.Request, status int) zerolog.Level
+
+// QuietSuccessfulRequests returns an AccessLogLevel that logs a request to one
+// of paths at debug when it succeeded (a status below 400), and every other
+// request at info. Use it for endpoints a platform polls, such as health
+// checks and metrics scrapes, whose successful requests would otherwise
+// dominate the log; a failing one is still logged at info. Paths are matched
+// exactly against the request's URL path.
+func QuietSuccessfulRequests(paths ...string) AccessLogLevel {
+	quiet := make(map[string]bool, len(paths))
+	for _, p := range paths {
+		quiet[p] = true
+	}
+	return func(r *http.Request, status int) zerolog.Level {
+		if status < http.StatusBadRequest && quiet[r.URL.Path] {
+			return zerolog.DebugLevel
+		}
+		return zerolog.InfoLevel
+	}
+}
+
+// ZerologStructuredLogHandlerWithLevel returns a HandlerWrapper that uses a
+// custom formatter for structured logging, and logs each request's
+// "accessLog" event at the level the level function returns. A nil level logs every
+// request at info.
+func ZerologStructuredLogHandlerWithLevel(logger zerolog.Logger, formatter StructuredLoggerFormatter, level AccessLogLevel) HandlerWrapper {
 	logReq := hlog.NewHandler(logger)
 
 	return func(next http.Handler) http.Handler {
 		structuredLogger := func(r *http.Request, status, size int, duration time.Duration) {
-			formatter(r, status, size, duration).Info().Msg("accessLog")
+			lvl := zerolog.InfoLevel
+			if level != nil {
+				lvl = level(r, status)
+			}
+			formatter(r, status, size, duration).WithLevel(lvl).Msg("accessLog")
 		}
 
 		handler := logReq(hlog.AccessHandler(structuredLogger)(next))
