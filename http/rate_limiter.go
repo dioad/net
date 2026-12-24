@@ -33,6 +33,7 @@ type RateLimiter struct {
 	logger            zerolog.Logger
 	counter           *prometheus.CounterVec
 	registry          prometheus.Registerer
+	reject            http.Handler
 }
 
 // WithPrincipalFunc allows configuring the function used to extract the principal from incoming HTTP requests.
@@ -74,6 +75,26 @@ func WithRateLimiterRegistry(reg prometheus.Registerer) func(*RateLimiter) {
 	}
 }
 
+// WithRejectionHandler sets the handler that writes the response to a
+// request over its principal's limit, in place of the default plain-text
+// "rate limit exceeded" 429. The limiter has already set the Retry-After
+// header, which the handler can read from the ResponseWriter's headers, and
+// has counted and logged the rejection; the handler writes the status and
+// body, such as an RFC 9457 problem that names why the request was refused.
+// A nil handler keeps the default.
+func WithRejectionHandler(h http.Handler) func(*RateLimiter) {
+	return func(rl *RateLimiter) {
+		if h != nil {
+			rl.reject = h
+		}
+	}
+}
+
+// rejectInPlainText is the default rejection: a plain-text 429.
+func rejectInPlainText(w http.ResponseWriter, _ *http.Request) {
+	http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
+}
+
 // RateLimiterOption is a functional option for configuring an HTTP RateLimiter.
 type RateLimiterOption func(*RateLimiter)
 
@@ -113,6 +134,7 @@ func NewRateLimiter(opts ...RateLimiterOption) *RateLimiter {
 		requestsPerSecond: DefaultRequestsPerSecond,
 		burst:             DefaultBurst,
 		logger:            zerolog.Nop(),
+		reject:            http.HandlerFunc(rejectInPlainText),
 	}
 
 	for _, opt := range opts {
@@ -207,7 +229,7 @@ func (rl *RateLimiter) Middleware(next http.Handler) http.Handler {
 				Msg("rate limit exceeded for principal")
 			rl.counter.WithLabelValues("blocked").Inc()
 			rl.setRetryAfterHeader(w, p)
-			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
+			rl.reject.ServeHTTP(w, r)
 
 			return
 		}
