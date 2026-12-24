@@ -8,6 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -252,4 +254,57 @@ func TestRateLimiter_EmptyPrincipal(t *testing.T) {
 	rr = httptest.NewRecorder()
 	handler.ServeHTTP(rr, req)
 	assert.Equal(t, http.StatusTooManyRequests, rr.Code)
+}
+
+// A caller that explains its refusals in a body of its own writes the
+// rejection, and still gets the Retry-After the limiter computed, the
+// blocked count and the request not reaching the handler it guards.
+func TestRateLimiter_RejectionHandlerWritesTheRejection(t *testing.T) {
+	t.Parallel()
+	rl := NewRateLimiter(
+		WithStaticRateLimit(1, 1),
+		WithPrincipalFunc(StaticPrincipalFunc("user1")),
+		WithRateLimiterRegistry(prometheus.NewRegistry()),
+		WithRejectionHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "application/problem+json")
+			w.WriteHeader(http.StatusTooManyRequests)
+			_, _ = w.Write([]byte(`{"reason":"rate_limited","retry_after":"` + w.Header().Get("Retry-After") + `"}`))
+		})),
+	)
+	t.Cleanup(rl.Stop)
+	reached := 0
+	handler := rl.Middleware(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		reached++
+		w.WriteHeader(http.StatusOK)
+	}))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+	handler.ServeHTTP(httptest.NewRecorder(), req)
+
+	rr := httptest.NewRecorder()
+	handler.ServeHTTP(rr, req)
+
+	assert.Equal(t, http.StatusTooManyRequests, rr.Code)
+	assert.Equal(t, "application/problem+json", rr.Header().Get("Content-Type"))
+	assert.JSONEq(t, `{"reason":"rate_limited","retry_after":"1"}`, rr.Body.String(), "the handler sees the Retry-After the limiter set")
+	assert.Equal(t, 1, reached, "a rejected request does not reach the guarded handler")
+	assert.InDelta(t, 1, testutil.ToFloat64(rl.counter.WithLabelValues("blocked")), 0)
+}
+
+func TestRateLimiter_RejectsInPlainTextByDefault(t *testing.T) {
+	t.Parallel()
+	rl := NewRateLimiter(
+		WithStaticRateLimit(1, 1),
+		WithPrincipalFunc(StaticPrincipalFunc("user1")),
+		WithRateLimiterRegistry(prometheus.NewRegistry()),
+	)
+	t.Cleanup(rl.Stop)
+	handler := rl.Middleware(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+	handler.ServeHTTP(httptest.NewRecorder(), req)
+
+	rr := httptest.NewRecorder()
+	handler.ServeHTTP(rr, req)
+
+	assert.Equal(t, http.StatusTooManyRequests, rr.Code)
+	assert.Equal(t, "rate limit exceeded\n", rr.Body.String())
 }
