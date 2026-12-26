@@ -100,7 +100,7 @@ func query() *dns.Msg {
 	return m
 }
 
-func TestDOHClient_ExchangeContext(t *testing.T) {
+func TestDOHClient_Exchange(t *testing.T) {
 	t.Parallel()
 
 	t.Run("sends an RFC 8484 GET and returns the answer", func(t *testing.T) {
@@ -108,7 +108,7 @@ func TestDOHClient_ExchangeContext(t *testing.T) {
 		s := newDOHServer(t, nil)
 		q := query()
 
-		answer, err := s.client(t, "").ExchangeContext(t.Context(), q)
+		answer, err := s.client(t, "").Exchange(t.Context(), q)
 		require.NoError(t, err)
 		require.Len(t, answer.Answer, 1)
 		a, ok := answer.Answer[0].(*dns.A)
@@ -126,19 +126,11 @@ func TestDOHClient_ExchangeContext(t *testing.T) {
 		t.Run("appends /dns-query to the path "+tc.path, func(t *testing.T) {
 			t.Parallel()
 			s := newDOHServer(t, nil)
-			_, err := s.client(t, tc.path).ExchangeContext(t.Context(), query())
+			_, err := s.client(t, tc.path).Exchange(t.Context(), query())
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, s.lastRequest().path)
 		})
 	}
-
-	t.Run("Exchange still works without a context", func(t *testing.T) {
-		t.Parallel()
-		s := newDOHServer(t, nil)
-		answer, err := s.client(t, "").Exchange(query())
-		require.NoError(t, err)
-		assert.Len(t, answer.Answer, 1)
-	})
 
 	t.Run("stops when the context is done", func(t *testing.T) {
 		t.Parallel()
@@ -153,7 +145,7 @@ func TestDOHClient_ExchangeContext(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		cancel()
 
-		_, err := s.client(t, "").ExchangeContext(ctx, query())
+		_, err := s.client(t, "").Exchange(ctx, query())
 		require.ErrorIs(t, err, context.Canceled)
 	})
 
@@ -176,7 +168,7 @@ func TestDOHClient_ExchangeContext(t *testing.T) {
 		t.Run("refuses "+tc.name, func(t *testing.T) {
 			t.Parallel()
 			s := newDOHServer(t, tc.handler)
-			_, err := s.client(t, "").ExchangeContext(t.Context(), query())
+			_, err := s.client(t, "").Exchange(t.Context(), query())
 			require.ErrorIs(t, err, ErrDOHResponse)
 		})
 	}
