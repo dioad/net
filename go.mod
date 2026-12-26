@@ -3,7 +3,6 @@ module github.com/dioad/net
 go 1.27.0
 
 require (
-	github.com/coredns/coredns v1.15.0
 	github.com/dioad/config v0.4.0
 	github.com/dioad/filter v0.6.1
 	github.com/dioad/generics v0.0.9
@@ -36,6 +35,7 @@ require (
 	github.com/go-viper/mapstructure/v2 v2.6.0 // indirect
 	github.com/gorilla/securecookie v1.1.2 // indirect
 	github.com/klauspost/compress v1.20.4 // indirect
+	github.com/kylelemons/godebug v1.1.0 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mitchellh/go-homedir v1.1.0 // indirect
