@@ -276,13 +276,9 @@ func NewConnWithLogger(c net.Conn, logger zerolog.Logger) net2.DoneConn {
 	// here rather than recovering it from the callback argument.
 	metricsConn := newConnWithStartTime(c, time.Now())
 
+	// The callback runs before the wrapper closes the connection, so it must
+	// not close it too: the second close would make Close report net.ErrClosed.
 	return net2.NewConnWithCloser(metricsConn, func(c net.Conn) {
-		err := c.Close()
-		if err != nil && !net2.IsBenignConnCloseError(err) {
-			logger.Error().
-				Err(err).
-				Msg("connectionCloseError")
-		}
 		logger.Info().
 			Str("local_addr", c.LocalAddr().String()).
 			Str("remote_addr", c.RemoteAddr().String()).

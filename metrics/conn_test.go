@@ -242,7 +242,7 @@ func TestNewConnWithLogger_LogsStatsOnClose(t *testing.T) {
 	go func() { _, _ = io.Copy(io.Discard, client) }()
 	exchange(t, client, conn)
 
-	closeIgnoringDoubleClose(t, conn)
+	require.NoError(t, conn.Close())
 
 	lines := statsLines(t, &buf)
 	require.Len(t, lines, 1)
@@ -262,7 +262,7 @@ func TestNewConnWithLogger_CloseTwiceLogsOnce(t *testing.T) {
 
 	conn := NewConnWithLogger(server, zerolog.New(&buf))
 
-	closeIgnoringDoubleClose(t, conn)
+	require.NoError(t, conn.Close())
 	require.ErrorIs(t, conn.Close(), net.ErrClosed)
 
 	assert.Len(t, statsLines(t, &buf), 1)
@@ -286,22 +286,10 @@ func TestNewListenerWithLogger_LogsStatsOnConnClose(t *testing.T) {
 	require.NoError(t, err)
 
 	exchange(t, client, server)
-	closeIgnoringDoubleClose(t, server)
+	require.NoError(t, server.Close())
 
 	lines := statsLines(t, &buf)
 	require.Len(t, lines, 1)
 	assert.InDelta(t, 5, lines[0]["bytes_read"], 0)
 	assert.InDelta(t, 2, lines[0]["bytes_written"], 0)
-}
-
-// closeIgnoringDoubleClose closes c, tolerating net.ErrClosed. The logger's
-// close callback closes the connection and connWithCloser.Close then closes it
-// again, so the first Close currently reports net.ErrClosed; that is separate
-// from the connectionStats behaviour under test.
-func closeIgnoringDoubleClose(t *testing.T, c net.Conn) {
-	t.Helper()
-
-	if err := c.Close(); err != nil {
-		require.ErrorIs(t, err, net.ErrClosed)
-	}
 }
