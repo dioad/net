@@ -242,6 +242,10 @@ func NewConn(c net.Conn) net.Conn {
 // NewConnWithStartTime returns a new net.Conn that wraps the given net.Conn and
 // starts recording metrics from the given startTime.
 func NewConnWithStartTime(c net.Conn, startTime time.Time) net.Conn {
+	return newConnWithStartTime(c, startTime)
+}
+
+func newConnWithStartTime(c net.Conn, startTime time.Time) *Conn {
 	conn := &Conn{
 		conn: net2.NewDoneConn(c),
 		metrics: &connMetrics{
@@ -266,26 +270,28 @@ func NewConnWithCloser(c net.Conn, closer func(net.Conn)) net2.DoneConn {
 }
 
 // NewConnWithLogger returns a new net.Conn that wraps the given net.Conn and
-// logs connection stats when the connection is closed.
+// logs connection stats, at info level, once when the connection is closed.
 func NewConnWithLogger(c net.Conn, logger zerolog.Logger) net2.DoneConn {
-	return NewConnWithCloser(c, func(c net.Conn) {
+	// The closer is handed the net2 wrapper, not the *Conn, so keep the *Conn
+	// here rather than recovering it from the callback argument.
+	metricsConn := newConnWithStartTime(c, time.Now())
+
+	return net2.NewConnWithCloser(metricsConn, func(c net.Conn) {
 		err := c.Close()
 		if err != nil && !net2.IsBenignConnCloseError(err) {
 			logger.Error().
 				Err(err).
 				Msg("connectionCloseError")
 		}
-		if metricsConn, ok := c.(*Conn); ok {
-			logger.Info().
-				Str("localAddr", c.LocalAddr().String()).
-				Str("remoteAddr", c.RemoteAddr().String()).
-				Uint64("bytesRead", metricsConn.BytesRead()).
-				Uint64("bytesWritten", metricsConn.BytesWritten()).
-				Time("startTime", metricsConn.StartTime()).
-				Time("endTime", metricsConn.EndTime()).
-				Dur("duration", metricsConn.Duration()).
-				Msg("connectionStats")
-		}
+		logger.Info().
+			Str("local_addr", c.LocalAddr().String()).
+			Str("remote_addr", c.RemoteAddr().String()).
+			Uint64("bytes_read", metricsConn.BytesRead()).
+			Uint64("bytes_written", metricsConn.BytesWritten()).
+			Time("start_time", metricsConn.StartTime()).
+			Time("end_time", metricsConn.EndTime()).
+			Dur("duration", metricsConn.Duration()).
+			Msg("connectionStats")
 		logger.Trace().
 			Msg("connectionClosed")
 	})
