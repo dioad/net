@@ -36,17 +36,11 @@ type DOHClient struct {
 	URL    *url.URL
 }
 
-// Exchange performs a DNS query using DNS over HTTPS. It is ExchangeContext
-// with context.Background, bounded only by Client.Timeout.
-func (c *DOHClient) Exchange(msg *dns.Msg) (*dns.Msg, error) {
-	return c.ExchangeContext(context.Background(), msg)
-}
-
-// ExchangeContext performs a DNS query using DNS over HTTPS (RFC 8484), as a
-// GET to the client's URL with /dns-query appended. ctx bounds the whole
-// exchange. It returns an error wrapping ErrDOHResponse when the server does
-// not answer 200 with a DNS message of at most 64 KiB.
-func (c *DOHClient) ExchangeContext(ctx context.Context, msg *dns.Msg) (*dns.Msg, error) {
+// Exchange performs a DNS query using DNS over HTTPS (RFC 8484), as a GET to
+// the client's URL with /dns-query appended. ctx bounds the whole exchange,
+// as does Client.Timeout if set. It returns an error wrapping ErrDOHResponse
+// when the server does not answer 200 with a DNS message of at most 64 KiB.
+func (c *DOHClient) Exchange(ctx context.Context, msg *dns.Msg) (*dns.Msg, error) {
 	req, err := c.newRequest(ctx, msg)
 	if err != nil {
 		return nil, err
