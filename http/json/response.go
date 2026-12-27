@@ -27,7 +27,10 @@ type responseConfig struct {
 	logErr        error
 	logMessage    string
 	publicMessage string
-	headers       map[string]string
+	// publicMessageSet records that the caller passed PublicMessage, as
+	// opposed to publicMessage holding the helper's default.
+	publicMessageSet bool
+	headers          map[string]string
 	// logFields holds the LogField options as alternating keys and values.
 	logFields []any
 }
@@ -48,7 +51,10 @@ func (w withLogMessage) apply(cfg *responseConfig) { cfg.logMessage = w.msg }
 
 type withPublicMessage struct{ msg string }
 
-func (w withPublicMessage) apply(cfg *responseConfig) { cfg.publicMessage = w.msg }
+func (w withPublicMessage) apply(cfg *responseConfig) {
+	cfg.publicMessage = w.msg
+	cfg.publicMessageSet = true
+}
 
 type withLocation struct{ uri string }
 
@@ -209,7 +215,7 @@ func (r *Response) dropBodyForNoContent(cfg *responseConfig, code int) {
 // structured data over a bare public message.
 func (r *Response) buildResponseBody(cfg *responseConfig, code int) any {
 	if cfg.data != nil {
-		return r.mergeResponseData(cfg.data, cfg.publicMessage, code)
+		return r.mergeResponseData(cfg.data, cfg.publicMessage, cfg.publicMessageSet, code)
 	}
 
 	if cfg.publicMessage == "" {
@@ -224,10 +230,13 @@ func (r *Response) buildResponseBody(cfg *responseConfig, code int) any {
 }
 
 // mergeResponseData combines structured data with message if needed.
-func (r *Response) mergeResponseData(data any, message string, code int) any {
+// messageSet reports whether the caller passed message, as opposed to it
+// being the helper's default; only a caller's message is worth warning
+// about when it has to be dropped.
+func (r *Response) mergeResponseData(data any, message string, messageSet bool, code int) any {
 	m, ok := data.(map[string]any)
 	if !ok {
-		if message != "" {
+		if messageSet && message != "" {
 			r.logWarn("PublicMessage is dropped: Data() payload is not a map[string]any, so it cannot be merged with a message")
 		}
 
