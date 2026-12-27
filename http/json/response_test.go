@@ -992,3 +992,59 @@ func TestLogField_DoesNotChangeTheDefaultContextLogger(t *testing.T) {
 	require.Len(t, events, 1)
 	assert.NotContains(t, events[0], "event_type")
 }
+
+func TestStructData_DefaultMessage(t *testing.T) {
+	t.Parallel()
+
+	type payload struct {
+		Name string `json:"name"`
+	}
+
+	const droppedWarning = "PublicMessage is dropped"
+
+	tests := []struct {
+		name     string
+		send     func(*Response, ...ResponseOption)
+		opts     []ResponseOption
+		status   int
+		wantWarn bool
+	}{
+		{"created without message", (*Response).Created, nil, http.StatusCreated, false},
+		{"accepted without message", (*Response).Accepted, nil, http.StatusAccepted, false},
+		{"bad request without message", (*Response).BadRequest, nil, http.StatusBadRequest, false},
+		{"ok without message", (*Response).OK, nil, http.StatusOK, false},
+		{"created with explicit message", (*Response).Created, []ResponseOption{PublicMessage("made")}, http.StatusCreated, true},
+		{"bad request with explicit message", (*Response).BadRequest, []ResponseOption{PublicMessage("nope")}, http.StatusBadRequest, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			var logs bytes.Buffer
+			req := httptest.NewRequest(http.MethodPost, "/", nil)
+			req = req.WithContext(zerolog.New(&logs).WithContext(req.Context()))
+			rec := httptest.NewRecorder()
+
+			opts := append([]ResponseOption{Data(payload{Name: "a"})}, tt.opts...)
+			tt.send(NewResponseFromRequest(rec, req), opts...)
+
+			assert.Equal(t, tt.status, rec.Code)
+			assert.JSONEq(t, `{"name":"a"}`, rec.Body.String())
+			if tt.wantWarn {
+				assert.Contains(t, logs.String(), droppedWarning)
+			} else {
+				assert.Empty(t, logs.String())
+			}
+		})
+	}
+}
+
+func TestMapData_DefaultMessageStillMerged(t *testing.T) {
+	t.Parallel()
+
+	rec := httptest.NewRecorder()
+	NewResponse(rec).Created(Data(map[string]any{"name": "a"}))
+
+	assert.JSONEq(t, `{"name":"a","message":"created"}`, rec.Body.String())
+}
