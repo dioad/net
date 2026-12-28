@@ -8,7 +8,7 @@ require (
 	github.com/dioad/generics v0.0.9
 	github.com/dioad/lifecycle v0.4.0
 	github.com/dioad/util v0.9.0
-	github.com/emersion/go-msgauth v0.7.1
+	github.com/emersion/go-msgauth v0.7.2
 	github.com/go-acme/lego/v5 v5.10.3
 	github.com/google/go-cmp v0.7.0
 	github.com/gorilla/handlers v1.5.2
