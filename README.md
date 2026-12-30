@@ -215,7 +215,8 @@ All examples are standalone executable Go programs that can be run with `go run 
 ## Package Structure
 
 - **`authz/`** - Authorization utilities (IP-based ACLs, principal allow/deny lists)
-- **`dns/`** - DNS utilities (DoH, IP utilities, blocklist checks)
+- **`dns/`** - DNS utilities (DoH, IP utilities)
+  - **`blocklist/`** - DNS blocklist lookups (Spamhaus ZEN and others)
 - **`http/`** - HTTP server and client
   - **`authz/`** - Authorization middleware (IP-based)
   - **`json/`** - JSON response helpers with structured logging
