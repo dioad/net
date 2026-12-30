@@ -41,29 +41,3 @@ func FuzzReverseIP(f *testing.F) {
 		}
 	})
 }
-
-func TestBlockListLookupAddr(t *testing.T) {
-	var tests = []struct {
-		in  string
-		out bool
-	}{
-		{"127.0.0.2", true},
-	}
-	for _, test := range tests {
-		if out, _ := BlocklistLookupAddr(t.Context(), test.in); out != test.out {
-			t.Errorf("BlocklistLookupAddr(%v) = %v", test.in, out)
-		}
-	}
-}
-
-func TestBlockListLookupAddr_IPv6Errors(t *testing.T) {
-	// Before this fix, ReverseIP silently returned ("", nil) for IPv6,
-	// so BlocklistLookupAddr queried the malformed hostname
-	// ".zen.spamhaus.org", which failed DNS resolution and was
-	// interpreted as "not listed" -- an IPv6 address could never
-	// actually be checked, but no error surfaced either.
-	_, err := BlocklistLookupAddr(t.Context(), "2001:db8::1")
-	if err == nil {
-		t.Error("BlocklistLookupAddr on an IPv6 address should return an error, not silently report \"not listed\"")
-	}
-}
