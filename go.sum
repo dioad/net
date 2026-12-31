@@ -4,8 +4,8 @@ github.com/cenkalti/backoff/v5 v5.0.3 h1:ZN+IMa753KfX5hd8vVaMixjnqRZ3y8CuJKRKj1x
 github.com/cenkalti/backoff/v5 v5.0.3/go.mod h1:rkhZdG3JZukswDf7f0cwqPNk4K0sa+F97BxZthm/crw=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=
 github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs=
-github.com/dioad/config v0.4.0 h1:m5hdTVX83JdTdj2+EU6vCfEd6SOtwkomPYwKIGOOhW0=
-github.com/dioad/config v0.4.0/go.mod h1:LbyFPr8BF/J28+NkTI+uRGCXHmEUnR7LRTzNr6J5KOU=
+github.com/dioad/config v0.4.1 h1:cZT+kGXuoBrw4QSKvkAh6i3DUxhTCMImszqrI9Vb52M=
+github.com/dioad/config v0.4.1/go.mod h1:LbyFPr8BF/J28+NkTI+uRGCXHmEUnR7LRTzNr6J5KOU=
 github.com/dioad/filter v0.6.1 h1:iEX/ztIXrI+udLt94N55TAIOd7JjCzIiIbYKG9B96sY=
 github.com/dioad/filter v0.6.1/go.mod h1:s8x3fpSsovtPo0tM8YEpzA3Y3bQtGAZwsHpzAVT1qBA=
 github.com/dioad/generics v0.0.9 h1:886ArS3vNm+c6usRuQmEhhyqxVLbJSdM5NMPnM49Ya8=
